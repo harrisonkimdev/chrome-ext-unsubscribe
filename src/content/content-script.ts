@@ -21,8 +21,12 @@ async function analyzeCurrentPage() {
   const pageTitle = document.title;
   const bodyText = document.body.innerText;
 
+  console.log('[Unsubscribe Tracker] Analyzing page:', url);
+
   // Detect if this is an unsubscribe page
   const detection = detectUnsubscribePage(url, pageTitle, bodyText);
+
+  console.log('[Unsubscribe Tracker] Detection result:', detection);
 
   if (detection.detected) {
     const domain = getDomain(url);
