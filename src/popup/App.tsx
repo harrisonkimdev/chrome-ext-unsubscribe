@@ -86,10 +86,10 @@ function App() {
         <h1>📧 Unsubscribe Tracker</h1>
         <div className="header-actions">
           <button className="btn btn-primary" onClick={handleCapture}>
-            현재 페이지 저장
+            Save Current Page
           </button>
           <button className="btn btn-secondary" onClick={handleExportCSV}>
-            CSV 내보내기
+            Export CSV
           </button>
         </div>
       </div>
@@ -98,7 +98,7 @@ function App() {
         <input
           type="text"
           className="search-input"
-          placeholder="회사명, 도메인, 이메일로 검색..."
+          placeholder="Search by company, domain, or email..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -108,9 +108,9 @@ function App() {
         {filteredRecords.length === 0 ? (
           <div className="empty-state">
             <div className="empty-state-icon">📭</div>
-            <p>아직 기록된 구독 취소가 없습니다.</p>
+            <p>No unsubscribe records yet.</p>
             <p style={{ fontSize: '13px', marginTop: '8px' }}>
-              Unsubscribe 페이지에서 "현재 페이지 저장" 버튼을 눌러보세요!
+              On an unsubscribe page, click "Save Current Page".
             </p>
           </div>
         ) : (

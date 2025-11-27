@@ -35,7 +35,7 @@ async function analyzeCurrentPage() {
     const existingRecord = await checkDuplicateDomain(domain);
 
     if (existingRecord) {
-      // Show warning about duplicate
+      // Show warning about duplicate (English)
       showDuplicateWarning(existingRecord);
     }
 
@@ -84,10 +84,10 @@ function showDuplicateWarning(existingRecord: any) {
     box-shadow: 0 2px 4px rgba(0,0,0,0.2);
   `;
 
-  const date = new Date(existingRecord.timestamp).toLocaleDateString('ko-KR');
+  const date = new Date(existingRecord.timestamp).toLocaleDateString('en-US');
   banner.innerHTML = `
     <strong>⚠️ Unsubscribe Tracker:</strong> 
-    이미 ${date}에 이 사이트의 구독을 취소한 기록이 있습니다.
+    You already unsubscribed from this site on ${date}.
     <button id="unsubscribe-tracker-close" style="
       margin-left: 10px;
       background: white;
@@ -97,7 +97,7 @@ function showDuplicateWarning(existingRecord: any) {
       border-radius: 3px;
       cursor: pointer;
       font-weight: bold;
-    ">닫기</button>
+    ">Close</button>
   `;
 
   document.body.prepend(banner);

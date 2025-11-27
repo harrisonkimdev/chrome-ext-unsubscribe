@@ -35,19 +35,19 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
 
         <div className="modal-body">
           <div className="detail-section">
-            <div className="detail-label">도메인</div>
+            <div className="detail-label">Domain</div>
             <div className="detail-value">{record.domain}</div>
           </div>
 
           <div className="detail-section">
-            <div className="detail-label">날짜</div>
+            <div className="detail-label">Date</div>
             <div className="detail-value">
               {new Date(record.timestamp).toLocaleString('ko-KR')}
             </div>
           </div>
 
           <div className="detail-section">
-            <div className="detail-label">이메일 주소</div>
+            <div className="detail-label">Email Address</div>
             {isEditingEmail ? (
               <div>
                 <input
@@ -55,11 +55,11 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
                   className="form-input"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="이메일 주소 입력"
+                  placeholder="Enter email address"
                 />
                 <div className="modal-actions">
                   <button className="btn btn-success" onClick={handleSaveEmail}>
-                    저장
+                    Save
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -68,7 +68,7 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
                       setIsEditingEmail(false);
                     }}
                   >
-                    취소
+                    Cancel
                   </button>
                 </div>
               </div>
@@ -78,7 +78,7 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
                 style={{ cursor: 'pointer' }}
                 onClick={() => setIsEditingEmail(true)}
               >
-                {record.emailAddress || '(클릭하여 추가)'}
+                {record.emailAddress || '(Click to add)'}
               </div>
             )}
           </div>
@@ -93,13 +93,13 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
           </div>
 
           <div className="detail-section">
-            <div className="detail-label">감지 방법</div>
+            <div className="detail-label">Detection Methods</div>
             <div className="detail-value">
               {record.detectionMethod.map(method => {
                 const labels: Record<string, string> = {
-                  url_pattern: 'URL 패턴',
-                  keyword: '키워드',
-                  manual: '수동',
+                  url_pattern: 'URL Pattern',
+                  keyword: 'Keyword',
+                  manual: 'Manual',
                 };
                 return labels[method] || method;
               }).join(', ')}
@@ -108,7 +108,7 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
 
           {record.screenshotDataUrl && (
             <div className="detail-section">
-              <div className="detail-label">스크린샷</div>
+              <div className="detail-label">Screenshot</div>
               <div className="screenshot-container">
                 <img
                   src={record.screenshotDataUrl}
@@ -120,18 +120,18 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
           )}
 
           <div className="detail-section">
-            <div className="detail-label">메모</div>
+            <div className="detail-label">Notes</div>
             {isEditingNote ? (
               <div>
                 <textarea
                   className="note-textarea"
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  placeholder="메모를 입력하세요..."
+                  placeholder="Add a note..."
                 />
                 <div className="modal-actions">
                   <button className="btn btn-success" onClick={handleSaveNote}>
-                    저장
+                    Save
                   </button>
                   <button
                     className="btn btn-secondary"
@@ -140,7 +140,7 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
                       setIsEditingNote(false);
                     }}
                   >
-                    취소
+                    Cancel
                   </button>
                 </div>
               </div>
@@ -150,7 +150,7 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
                 style={{ cursor: 'pointer', minHeight: '40px' }}
                 onClick={() => setIsEditingNote(true)}
               >
-                {record.note || '(클릭하여 메모 추가)'}
+                {record.note || '(Click to add a note)'}
               </div>
             )}
           </div>
@@ -160,7 +160,7 @@ function RecordDetail({ record, onClose, onDelete, onUpdateNote, onUpdateEmail }
               className="btn btn-danger"
               onClick={() => onDelete(record.id)}
             >
-              삭제
+              Delete
             </button>
           </div>
         </div>

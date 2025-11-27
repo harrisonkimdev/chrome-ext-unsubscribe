@@ -27,12 +27,12 @@ function handleDetection(data: any, tabId?: number) {
 
     // Show notification if duplicate
     if (data.isDuplicate) {
-      const date = new Date(data.existingRecord.timestamp).toLocaleDateString('ko-KR');
+      const date = new Date(data.existingRecord.timestamp).toLocaleDateString('en-US');
       chrome.notifications.create({
         type: 'basic',
         iconUrl: 'public/icons/icon128.png',
         title: 'Unsubscribe Tracker',
-        message: `이미 ${date}에 ${data.domain}의 구독을 취소한 기록이 있습니다.`,
+        message: `You already unsubscribed from ${data.domain} on ${date}.`,
         priority: 1,
       });
     }

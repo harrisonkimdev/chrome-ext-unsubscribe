@@ -47,7 +47,7 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
 
   const handleCapture = async () => {
     if (!companyName) {
-      alert('회사명을 입력해주세요.');
+      alert('Please enter a company name.');
       return;
     }
 
@@ -71,12 +71,13 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
       });
 
       if (response.error) {
-        alert('스크린샷 캡처 실패: ' + response.error);
+        alert('Failed to capture screenshot: ' + response.error);
       } else {
+        // Close the modal to provide clear feedback
         onComplete();
       }
     } catch (error: any) {
-      alert('저장 실패: ' + error.message);
+      alert('Save failed: ' + error.message);
     } finally {
       setIsCapturing(false);
     }
@@ -86,14 +87,14 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header">
-          <h2 className="modal-title">구독 취소 기록 저장</h2>
+          <h2 className="modal-title">Save Unsubscribe Record</h2>
           <button className="modal-close" onClick={onClose}>×</button>
         </div>
 
         <div className="modal-body">
           <div className="capture-form">
             <div className="form-group">
-              <label className="form-label">페이지 URL</label>
+              <label className="form-label">Page URL</label>
               <input
                 type="text"
                 className="form-input"
@@ -103,18 +104,18 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
             </div>
 
             <div className="form-group">
-              <label className="form-label">회사/단체명 *</label>
+              <label className="form-label">Company / Organization *</label>
               <input
                 type="text"
                 className="form-input"
                 value={companyName}
                 onChange={(e) => setCompanyName(e.target.value)}
-                placeholder="예: Google, Netflix, Amazon"
+                placeholder="e.g., Google, Netflix, Amazon"
               />
             </div>
 
             <div className="form-group">
-              <label className="form-label">이메일 주소 (선택)</label>
+              <label className="form-label">Email Address (optional)</label>
               <input
                 type="email"
                 className="form-input"
@@ -124,18 +125,18 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
               />
               {detectionResult?.emailAddress && !emailAddress && (
                 <small style={{ color: '#999', fontSize: '12px' }}>
-                  자동 감지: {detectionResult.emailAddress}
+                  Auto-detected: {detectionResult.emailAddress}
                 </small>
               )}
             </div>
 
             <div className="form-group">
-              <label className="form-label">메모 (선택)</label>
+              <label className="form-label">Notes (optional)</label>
               <textarea
                 className="note-textarea"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
-                placeholder="구독 취소 이유나 기타 메모..."
+                placeholder="Reason for unsubscribing or any memo..."
               />
             </div>
 
@@ -147,9 +148,9 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
                 fontSize: '12px',
                 color: '#666'
               }}>
-                <strong>감지 결과:</strong> {detectionResult.detected ? '✅ Unsubscribe 페이지로 감지됨' : '⚠️ 감지되지 않음'}
+                <strong>Detection:</strong> {detectionResult.detected ? '✅ Unsubscribe page detected' : '⚠️ Not detected'}
                 {detectionResult.methods.length > 0 && (
-                  <div>감지 방법: {detectionResult.methods.join(', ')}</div>
+                  <div>Methods: {detectionResult.methods.join(', ')}</div>
                 )}
               </div>
             )}
@@ -160,14 +161,14 @@ function CaptureForm({ currentTabInfo, onClose, onComplete }: CaptureFormProps) 
                 onClick={handleCapture}
                 disabled={isCapturing}
               >
-                {isCapturing ? '저장 중...' : '스크린샷과 함께 저장'}
+                {isCapturing ? 'Saving...' : 'Save with Screenshot'}
               </button>
               <button
                 className="btn btn-secondary"
                 onClick={onClose}
                 disabled={isCapturing}
               >
-                취소
+                Cancel
               </button>
             </div>
           </div>
