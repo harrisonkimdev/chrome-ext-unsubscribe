@@ -1,84 +1,59 @@
 /**
- * Capture and compress screenshot
+ * Capture and compress screenshot (MV3 service worker-safe using OffscreenCanvas)
  */
 export async function captureAndCompressScreenshot(): Promise<string> {
-  return new Promise((resolve, reject) => {
-    chrome.tabs.captureVisibleTab({ format: 'png' }, (dataUrl) => {
+  const dataUrl = await new Promise<string>((resolve, reject) => {
+    chrome.tabs.captureVisibleTab({ format: 'png' }, (url) => {
       if (chrome.runtime.lastError) {
         reject(chrome.runtime.lastError);
         return;
       }
-
-      // Compress and resize the image
-      compressImage(dataUrl, 800, 0.8)
-        .then(resolve)
-        .catch(reject);
+      resolve(url as string);
     });
   });
+
+  return compressImageOffscreen(dataUrl, 800, 0.8);
 }
 
 /**
- * Compress and resize an image
- * @param dataUrl - Original image data URL
- * @param maxWidth - Maximum width in pixels
- * @param quality - JPEG quality (0-1)
+ * Compress image using OffscreenCanvas and createImageBitmap (no DOM required)
  */
-function compressImage(dataUrl: string, maxWidth: number, quality: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
+async function compressImageOffscreen(dataUrl: string, maxWidth: number, quality: number): Promise<string> {
+  // Convert data URL to Blob
+  const blob = await (await fetch(dataUrl)).blob();
+  // Create ImageBitmap from Blob
+  const bitmap = await createImageBitmap(blob);
 
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
+  // Compute target size
+  let targetWidth = bitmap.width;
+  let targetHeight = bitmap.height;
+  if (targetWidth > maxWidth) {
+    targetHeight = Math.round((targetHeight * maxWidth) / targetWidth);
+    targetWidth = maxWidth;
+  }
 
-      if (!ctx) {
-        reject(new Error('Could not get canvas context'));
-        return;
-      }
+  // Draw to OffscreenCanvas
+  const canvas = new OffscreenCanvas(targetWidth, targetHeight);
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('OffscreenCanvas 2D context unavailable');
+  ctx.drawImage(bitmap, 0, 0, targetWidth, targetHeight);
 
-      // Calculate new dimensions
-      let width = img.width;
-      let height = img.height;
+  // Convert to JPEG Blob
+  const outBlob = await canvas.convertToBlob({ type: 'image/jpeg', quality });
 
-      if (width > maxWidth) {
-        height = (height * maxWidth) / width;
-        width = maxWidth;
-      }
-
-      canvas.width = width;
-      canvas.height = height;
-
-      // Draw and compress
-      ctx.drawImage(img, 0, 0, width, height);
-
-      // Convert to JPEG with quality compression
-      const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-      resolve(compressedDataUrl);
-    };
-
-    img.onerror = () => {
-      reject(new Error('Failed to load image'));
-    };
-
-    img.src = dataUrl;
-  });
+  // Convert Blob to data URL
+  const arrayBuffer = await outBlob.arrayBuffer();
+  const base64 = arrayBufferToBase64(arrayBuffer);
+  return `data:image/jpeg;base64,${base64}`;
 }
 
-/**
- * Get image dimensions from data URL
- */
-export function getImageDimensions(dataUrl: string): Promise<{ width: number; height: number }> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-
-    img.onload = () => {
-      resolve({ width: img.width, height: img.height });
-    };
-
-    img.onerror = () => {
-      reject(new Error('Failed to load image'));
-    };
-
-    img.src = dataUrl;
-  });
+function arrayBufferToBase64(buffer: ArrayBuffer): string {
+  let binary = '';
+  const bytes = new Uint8Array(buffer);
+  const len = bytes.byteLength;
+  for (let i = 0; i < len; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  // btoa is available in MV3 service workers
+  return btoa(binary);
 }
